@@ -144,6 +144,29 @@ footer .fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;ma
 .full{width:100%;text-align:center}
 .full[disabled]{opacity:.4;cursor:not-allowed}
 .fly{position:fixed;z-index:90;object-fit:cover;pointer-events:none;border-radius:8px}
+/* viewer */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.tile{cursor:zoom-in}
+.zoom{position:absolute;right:.7rem;bottom:.7rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#0b0b0ccc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;font-size:1rem;pointer-events:none;transition:transform .4s var(--e)}
+.card:hover .zoom{transform:scale(1.18) rotate(8deg)}
+.vw{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:1rem;visibility:hidden;pointer-events:none;transition:visibility 0s .5s}
+.vw.on{visibility:visible;pointer-events:auto;transition-delay:0s}
+.vs{position:absolute;inset:0;background:#050506ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .45s}
+.vw.on .vs{opacity:1}
+.vf{position:relative;width:min(92vw,500px);display:flex;flex-direction:column;gap:1rem;opacity:0;transform:translateY(40px) scale(.9);transition:opacity .4s,transform .6s var(--e)}
+.vw.on .vf{opacity:1;transform:none}
+.rim{position:relative;padding:3px;border-radius:16px;touch-action:pan-y;background:conic-gradient(from var(--a),#ff3d6e,#ffb02e,#f4ff3a,#31f08a,#2ec9ff,#7b5cff,#ff3dd2,#ff3d6e);animation:spin 3.5s linear infinite}
+.rim::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;filter:blur(22px);opacity:.6;z-index:-1}
+.rim img{display:block;width:100%;aspect-ratio:4/5;max-height:68dvh;object-fit:cover;border-radius:13px;background:var(--moss);transition:opacity .25s,transform .35s var(--e)}
+@keyframes spin{to{--a:360deg}}
+.vc{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.vc strong{display:block}.vc small{opacity:.7}
+.vc .btn{padding:.85rem 1.4rem;white-space:nowrap}
+.vx{position:absolute;top:-.2rem;right:-.2rem;transform:translateY(-100%);background:var(--ink);color:var(--chalk);width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;padding:0}
+.vx:hover{transform:translateY(-100%) rotate(90deg)}
+.vn{position:absolute;top:calc(50% - 2.2rem);width:2.8rem;height:2.8rem;border-radius:50%;background:#0b0b0ccc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:1.5rem;line-height:1;display:grid;place-items:center;z-index:2;transition:transform .25s var(--e)}
+.vn:active{transform:scale(.88)}.vn.p{left:.6rem}.vn.n{right:.6rem}
+@media(prefers-reduced-motion:reduce){.rim{animation:none}}
 /* modal */
 .modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:1rem}
 .modal.on{display:grid}
@@ -200,7 +223,7 @@ footer .fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;ma
       <div class="hvis" id="heroVis"><img id="heroImg" alt="Model wearing By Ben, facing a stone wall"><span class="tag">Drop 04, Spring 2027</span></div>
     </div>
   </div>
-  <div class="strip e" style="--d:800"><span>Free delivery in Lagos over ₦100,000</span><span>Dispatch in 2 working days</span><span>14-day size exchanges</span></div>
+  <div class="strip e" style="--d:800"><span>Pickup at LASU</span><span>Lagos delivery fee confirmed on order</span><span>Dispatch in 3 to 5 working days</span></div>
 
   <section id="shop">
     <div class="sh rv"><h2>The collection</h2><div class="chips" id="chips"></div></div>
@@ -221,15 +244,21 @@ footer .fr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;ma
 
 <footer>
   <div class="fit rvi" aria-label="By Ben"><div class="mark" data-mark aria-hidden="true"></div></div>
-  <div class="fr"><span>Lagos, Nigeria</span><span>hello@byben.store</span><span>Hero photo: Nicola D’Anna on Unsplash</span><span>© 2027 By Ben. All rights reserved.</span></div>
+  <div class="fr"><span>Lagos, Nigeria</span><span>Hero photo: Nicola D’Anna on Unsplash</span><span>© 2027 By Ben. All rights reserved.</span></div>
 </footer>
 
+<div class="vw" id="vw"><div class="vs" id="vs"></div>
+  <figure class="vf" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button class="x vx" id="vx" aria-label="Close photo">×</button>
+    <div class="rim" id="rim"><img id="vimg" alt=""><button class="vn p" id="vp" aria-label="Previous">‹</button><button class="vn n" id="vnx" aria-label="Next">›</button></div>
+    <figcaption class="vc"><div id="vcap"></div><button class="btn" id="vadd">Add to bag</button></figcaption>
+  </figure></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping bag">
   <div class="dh"><h3>Your bag</h3><button class="x" id="closeCart" aria-label="Close bag">×</button></div>
   <div class="items" id="items"></div>
   <div class="df">
-    <div class="ship"><span id="shipT"></span><div class="sb"><i id="shipB"></i></div></div>
+    <div class="ship" id="shipT">Pickup at LASU. Lagos delivery fee is confirmed after payment.</div>
     <div class="tot"><span>Total</span><span id="total">₦0</span></div>
     <button class="btn full" id="checkout" disabled>Checkout</button>
   </div>
@@ -249,9 +278,9 @@ const TEAM_IMGS = {
 };
 const PRODUCTS = [
   {id:1,name:'7 Team Tee, Slate',sub:'Heavyweight cotton, boxy fit',price:28000,cat:'Tops',img:'slate',badge:'New'},
-  {id:2,name:'7 Team Tee, Natural',sub:'Heavyweight cotton, boxy fit',price:28000,cat:'Tops',img:'natural'}
+  {id:2,name:'7 Team Tee, Natural',sub:'Heavyweight cotton, boxy fit',price:28000,cat:'Tops',img:'natural',badge:'New'}
 ];
-const SIZES = ['S','M','L','XL'], FREE = 100000;
+const SIZES = ['M','L','XL','XXL'];
 const fmt = n => '₦' + n.toLocaleString('en-NG');
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -275,7 +304,7 @@ function renderGrid(){
   $('#grid').innerHTML = PRODUCTS.filter(p=>filter==='All'||p.cat===filter).map((p,n)=>{
     const s = picked[p.id]||'M';
     return `<article class="card rv" style="--d:${n*120}">
-      <div class="tile">${p.badge?`<span class="badge">${p.badge}</span>`:''}<img src="${TEAM_IMGS[p.img]}" alt="${p.name}" width="800" height="1000"></div>
+      <div class="tile" data-v="${p.id}" role="button" tabindex="0" aria-label="View ${p.name}">${p.badge?`<span class="badge">${p.badge}</span>`:''}<img src="${TEAM_IMGS[p.img]}" alt="${p.name}" width="800" height="1000"><span class="zoom" aria-hidden="true">⤢</span></div>
       <div class="meta"><span>${p.name}</span><span>${fmt(p.price)}</span></div>
       <div class="sub">${p.sub}</div>
       <div class="sizes" role="group" aria-label="Size" style="--i:${SIZES.indexOf(s)}"><i class="pill"></i>${SIZES.map(z=>`<button class="sz" data-id="${p.id}" data-z="${z}" aria-pressed="${z===s}">${z}</button>`).join('')}</div>
@@ -286,7 +315,9 @@ const cats = ['All',...new Set(PRODUCTS.map(p=>p.cat))];
 $('#chips').style.display = cats.length>2 ? '' : 'none';
 $('#chips').innerHTML = cats.map(c=>`<button class="chip" aria-pressed="${c===filter}" data-c="${c}">${c}</button>`).join('');
 $('#chips').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; filter = b.dataset.c; $$('.chip').forEach(x=>x.setAttribute('aria-pressed', x.dataset.c===filter)); renderGrid(); watch(); };
+$('#grid').onkeydown = e => { if(e.key==='Enter' && e.target.classList.contains('tile')) openView(e.target.dataset.v); };
 $('#grid').onclick = e => {
+  const v = e.target.closest('.tile'); if(v){ openView(v.dataset.v); return; }
   const z = e.target.closest('.sz');
   if(z){ picked[z.dataset.id]=z.dataset.z; const g=z.parentNode; g.style.setProperty('--i', SIZES.indexOf(z.dataset.z)); g.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===z)); buzz(); return; }
   const a = e.target.closest('.add');
@@ -314,11 +345,9 @@ function addToCart(p,size){
   renderCart(); toast(`${p.name} (${size}) added`);
 }
 function renderCart(){
-  const n = cart.reduce((a,r)=>a+r.q,0), tot = cart.reduce((a,r)=>a+r.q*r.p.price,0), id = ++tk, from = shown, left = FREE-tot;
+  const n = cart.reduce((a,r)=>a+r.q,0), tot = cart.reduce((a,r)=>a+r.q*r.p.price,0), id = ++tk, from = shown;
   $('#count').textContent = n; $('#checkout').disabled = !n;
   tw(from,tot,450,v=>{ if(id===tk) $('#total').textContent = fmt(Math.round(v)); }); shown = tot;
-  $('#shipT').innerHTML = !n ? `Free delivery in Lagos over ${fmt(FREE)}` : left>0 ? `Add <b>${fmt(left)}</b> more for free delivery in Lagos` : '<b>Free delivery in Lagos unlocked</b>';
-  $('#shipB').style.transform = `scaleX(${Math.min(1,tot/FREE)})`;
   $('#items').innerHTML = n ? cart.map(r=>`<div class="it${r.k===fresh?' new':''}">
       <div class="th"><img src="${TEAM_IMGS[r.p.img]}" alt=""></div>
       <div><strong>${r.p.name}</strong><small>${r.size} · ${fmt(r.p.price)}</small>
@@ -403,6 +432,30 @@ function success(){
     $('#cp').textContent='Copied ✓'; toast('Session ID copied');
   };
 }
+
+/* ===== photo viewer ===== */
+let openView;
+(function(){
+  const vw = $('#vw'), vi = $('#vimg'); let cur = 0;
+  function show(i,dir){
+    cur = (i+PRODUCTS.length)%PRODUCTS.length; const p = PRODUCTS[cur];
+    $('#vcap').innerHTML = `<strong>${p.name}</strong><small>${fmt(p.price)}, size ${picked[p.id]||'M'}</small>`;
+    $('#vp').style.display = $('#vnx').style.display = PRODUCTS.length>1 ? '' : 'none';
+    if(!dir){ vi.src = TEAM_IMGS[p.img]; vi.alt = p.name; return; }
+    vi.style.opacity = 0; vi.style.transform = `translateX(${dir*40}px)`;
+    setTimeout(()=>{ vi.src = TEAM_IMGS[p.img]; vi.alt = p.name; vi.style.transform = `translateX(${-dir*40}px)`; void vi.offsetWidth; vi.style.opacity = 1; vi.style.transform = ''; },200);
+  }
+  openView = id => { show(PRODUCTS.findIndex(p=>p.id==id)); vw.classList.add('on'); document.body.classList.add('lock'); $('#vx').focus({preventScroll:true}); };
+  const close = () => { vw.classList.remove('on'); if(!$('#drawer').classList.contains('on') && !$('#modal').classList.contains('on')) document.body.classList.remove('lock'); };
+  const go = d => PRODUCTS.length>1 && show(cur+d,d);
+  $('#vx').onclick = close; $('#vs').onclick = close; vw.onclick = e => { if(e.target===vw) close(); };
+  $('#vp').onclick = () => go(-1); $('#vnx').onclick = () => go(1);
+  $('#vadd').onclick = e => { const p = PRODUCTS[cur], b = e.currentTarget; addToCart(p, picked[p.id]||'M'); buzz(); b.textContent = 'Added ✓'; setTimeout(()=>b.textContent='Add to bag',1400); };
+  let sx = 0; const rim = $('#rim');
+  rim.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  rim.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx; if(Math.abs(d)>50) go(d<0?1:-1);});
+  document.addEventListener('keydown',e=>{ if(!vw.classList.contains('on')) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') go(1); if(e.key==='ArrowLeft') go(-1); });
+})();
 
 /* ===== lookbook compare slider ===== */
 (function(){
